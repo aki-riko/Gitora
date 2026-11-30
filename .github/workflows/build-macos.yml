@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-mac:
     name: Build macOS app
-    runs-on: macos-14     # Apple Silicon (arm64)
+    runs-on: macos-15     # Apple Silicon (arm64);macos-14 已于 2026-11-02 由 GitHub 退役
     steps:
       - uses: actions/checkout@v7
 

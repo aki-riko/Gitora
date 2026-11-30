@@ -110,6 +110,21 @@ class ReleaseVersionTest(unittest.TestCase):
         self.assertIn("for attempt in 1 2 3", workflow)
         self.assertIn("hdiutil 连续三次创建 DMG 失败", workflow)
 
+    def test_macos_build_avoids_retired_macos14_runner(self) -> None:
+        """macos-14 系列镜像已于 2026-11-02 被 GitHub 退役。
+
+        使用退役标签会让 job 在第一个 step 之前就被取消
+        ("The configuration 'macos-14-arm64-us-default' is not supported"),
+        导致 dmg 永远产不出来。此处锁定不得回退到退役标签。
+        """
+        root = Path(__file__).resolve().parents[1]
+        workflow = (
+            root / ".github" / "workflows" / "build-macos.yml"
+        ).read_text(encoding="utf-8")
+
+        self.assertNotIn("runs-on: macos-14", workflow)
+        self.assertIn("runs-on: macos-15", workflow)
+
     @staticmethod
     def extract(path: Path, pattern: str) -> str:
         match = re.search(pattern, path.read_text(encoding="utf-8"), re.MULTILINE)
